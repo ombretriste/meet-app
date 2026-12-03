@@ -1,9 +1,22 @@
 # MeetCTRL
 
-Versión 0.2.1 · by OmT Finance
+Versión 0.3.0 · by OmT Finance
 
 App web (PWA) de videollamadas con pantalla compartida. Se crea una sala, se envía el enlace y listo:
 sin cuentas. Mismo estilo que las demás apps de OmT Finance, en cian.
+
+## Estilo (desde la 0.3.0, como UnderCTRL 2.0, PayCTRL 2.0 y las demás)
+
+- **Estilo Apple por defecto**: fondo liso negro o gris claro, tarjetas sin borde, barra de material
+  translúcido y colores del sistema (`html[data-ui="apple"]`, bloque al final de `styles.css`). El **estilo
+  OmT** de siempre (fondos de color) queda como opción en ⋯ → Opciones de visualización (`display.ui`,
+  también en `boot.js` antes de pintar). La pantalla de la llamada es oscura en los dos.
+- **Icono nuevo**: una cámara de vídeo blanca sobre un cuadrado con degradado cian (`logoSVG`,
+  `icons/icon.svg`; PNG con `qlmanage -t -s 512` + `sips`, el maskable con el dibujo al 80 %).
+- **Entrada el doble de rápida**: el icono aparece, la cámara se dibuja, se enciende el punto y lo recorre
+  un brillo (`.lg-*` en `.splash`); el cristal dura 0,7 s. `SHINE_DELAY_MS`/`SHINE_CYCLE_MS` en `app.js`
+  deben coincidir con `.lg-shine`.
+- Fondos OmT con colores más vivos y distintos entre sí.
 
 ## Cómo funciona
 

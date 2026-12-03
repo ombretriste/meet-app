@@ -19,7 +19,7 @@
   --grad-strong: linear-gradient(135deg, #0ea5c6, #0e7490);
   --shadow: rgba(0, 0, 0, 0.45);
   --bar-bg: rgba(6, 15, 18, 0.55);
-  --wall-a: 0.30;
+  --wall-a: 0.38;
   --ripple: 255 255 255;
   --ripple-a: 0.025;
   --radius: 18px;
@@ -42,17 +42,17 @@
   --grad: linear-gradient(135deg, #22d3ee, #0891b2 55%, #155e75);
   --shadow: rgba(10, 80, 100, 0.16);
   --bar-bg: rgba(244, 253, 255, 0.6);
-  --wall-a: 0.30;
+  --wall-a: 0.34;
   --ripple: 10 90 110;
   --ripple-a: 0.04;
   color-scheme: light;
 }
 
 /* Fondos (4 gamas): colores de las manchas en RGB */
-:root, :root[data-wall="cian"] { --c1: 8 145 178; --c2: 103 232 249; --c3: 34 211 238; --c4: 21 94 117; }
-:root[data-wall="noche"] { --c1: 100 116 139; --c2: 148 163 184; --c3: 59 130 246; --c4: 30 64 175; }
-:root[data-wall="menta"] { --c1: 45 212 191; --c2: 134 239 172; --c3: 20 184 166; --c4: 6 95 70; }
-:root[data-wall="coral"] { --c1: 251 113 133; --c2: 253 186 116; --c3: 244 63 94; --c4: 136 19 55; }
+:root, :root[data-wall="cian"] { --c1: 6 182 212; --c2: 14 165 233; --c3: 34 211 238; --c4: 20 184 166; }
+:root[data-wall="noche"] { --c1: 59 130 246; --c2: 100 116 139; --c3: 99 102 241; --c4: 14 165 233; }
+:root[data-wall="menta"] { --c1: 20 184 166; --c2: 34 197 94; --c3: 16 185 129; --c4: 132 204 22; }
+:root[data-wall="coral"] { --c1: 244 63 94; --c2: 249 115 22; --c3: 236 72 153; --c4: 245 158 11; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -119,7 +119,8 @@ button:disabled { cursor: default; }
 }
 .sp-main { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .logo-slot { display: inline-flex; }
-.logo-mark { filter: drop-shadow(0 0 18px rgba(34, 211, 238, .35)); }
+.logo-mark { filter: drop-shadow(0 6px 18px rgba(21, 94, 117, .4)); }
+.logo-mark .lg-shine { opacity: 0; }
 .wordmark { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .wm-name {
   font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
@@ -141,22 +142,32 @@ button:disabled { cursor: default; }
 body.booting { overflow: hidden; }
 body.booting .app { opacity: 0; visibility: hidden; }
 
-/* Sin botón Entrar: el logo aparece (el arco se dibuja), se mantiene un instante y la pantalla
-   de inicio se vuelve cristal translúcido que deja ver la app mientras se desvanece. */
-.splash .logo-arc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sp-arc 1s .12s cubic-bezier(.4, 0, .2, 1) forwards; }
-.splash .logo-dot { opacity: 0; animation: fade-to-1 .25s 1.05s ease forwards; }
-.splash .wordmark { animation: sp-word-in .65s .18s cubic-bezier(.2, .7, .2, 1) both; }
-.splash .sp-version { animation: fade-in .4s .2s ease both; }
+/* Sin botón Entrar, como UnderCTRL 2.0: el icono aparece, la cámara se dibuja, se enciende el punto y un
+   brillo lo recorre; luego la pantalla de inicio se vuelve cristal y deja ver la app.
+   Si se cambian los tiempos del brillo, cambiar también SHINE_DELAY_MS y SHINE_CYCLE_MS en app.js. */
+.splash .lg-tile { transform-box: fill-box; transform-origin: center; animation: lg-tile .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+.splash .lg-doc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lg-draw .5s .2s cubic-bezier(.5, 0, .3, 1) forwards; }
+.splash .lg-fold { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lg-draw .3s .5s ease-out forwards; }
+.splash .lg-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: lg-pop .35s .62s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.splash .lg-shine { animation: lg-shine 2.4s .6s ease-in-out infinite; }
+.splash .wordmark { animation: sp-word-in .4s .08s cubic-bezier(.2, .7, .2, 1) both; }
+.splash .sp-version { animation: fade-in .3s .1s ease both; }
+@keyframes lg-tile { from { transform: scale(.82); opacity: 0; } }
+@keyframes lg-draw { to { stroke-dashoffset: 0; } }
+@keyframes lg-pop { to { transform: scale(1); } }
+@keyframes lg-shine {
+  0% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  6% { opacity: 1; }
+  40% { transform: translateX(190px) skewX(-18deg); opacity: 1; }
+  41%, 100% { transform: translateX(190px) skewX(-18deg); opacity: 0; }
+}
 
-/* La app solo se funde; el leve zoom va en la lista. Un transform en .app haría que la barra fija
-   se colocara respecto a la app y saltara al terminar. */
-body.entering .app { visibility: visible; animation: fade-in-app 1.1s ease forwards; }
-body.entering .app main { animation: app-in 1.1s ease forwards; }
-body.entering .splash { animation: splash-glass 1.2s ease forwards; pointer-events: none; }
-body.entering .sp-main { animation: splash-content .6s ease forwards; }
+/* La app solo se funde; el leve zoom va en el contenido */
+body.entering .app { visibility: visible; animation: fade-in-app .6s ease forwards; }
+body.entering .app main { animation: app-in .6s ease forwards; }
+body.entering .splash { animation: splash-glass .7s ease forwards; pointer-events: none; }
+body.entering .sp-main { animation: splash-content .35s ease forwards; }
 
-@keyframes sp-arc { to { stroke-dashoffset: 0; } }
-@keyframes fade-to-1 { to { opacity: 1; } }
 @keyframes sp-word-in {
   from { opacity: 0; transform: translateY(10px); }
 }
@@ -406,7 +417,8 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   body.entering .app, body.entering .app main, body.entering .splash, body.entering .sp-main,
-  .splash .logo-mark, .splash .logo-arc, .splash .logo-dot, .splash .wordmark, .splash .sp-version { animation-duration: .01s; animation-delay: 0s; }
+  .splash .logo-mark, .splash .lg-tile, .splash .lg-doc, .splash .lg-fold, .splash .lg-dot, .splash .wordmark, .splash .sp-version { animation-duration: .01s; animation-delay: 0s; }
+  .splash .lg-shine { animation: none; }
 }
 
 /* ---------- Aviso emergente: añadir a la pantalla de inicio ---------- */
@@ -736,3 +748,66 @@ main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); gap: 14px; }
   .call-bar { gap: 8px; }
 }
 .admin-err { color: var(--warn); min-height: 1.2em; margin: 0; }
+
+/* ===== Estilo Apple (por defecto, como UnderCTRL 2.0; el estilo OmT es html[data-ui="omt"]) =====
+   Fondo liso, tarjetas agrupadas, barras de material translúcido y colores del sistema. La llamada
+   sigue siempre oscura en los dos estilos. */
+:root[data-ui="apple"] {
+  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-solid: #1c1c1e;
+  --text: #ffffff; --muted: rgba(235, 235, 245, .6); --line: rgba(84, 84, 88, .65);
+  --accent: #64d2ff; --accent-fill: #0891b2; --grad-strong: var(--accent-fill);
+  --bar-bg: rgba(22, 22, 24, .78);
+  --neg: #ff453a; --ok: #30d158; --warn: #ff9f0a; --radius: 12px;
+}
+:root[data-ui="apple"][data-theme="light"] {
+  --bg: #f2f2f7; --surface: #ffffff; --surface-2: #e5e5ea; --surface-solid: #ffffff;
+  --text: #000000; --muted: rgba(60, 60, 67, .6); --line: rgba(60, 60, 67, .29);
+  --accent: #0071a4; --accent-fill: #0891b2;
+  --bar-bg: rgba(249, 249, 249, .8); --neg: #ff3b30; --ok: #248a3d; --warn: #c93400;
+}
+:root[data-ui="apple"], :root[data-ui="apple"] body { background: var(--bg); letter-spacing: -0.01em; }
+:root[data-ui="apple"] body::before, :root[data-ui="apple"] body::after { display: none !important; }
+:root[data-ui="apple"] .logo-mark { filter: none; }
+
+/* Barra de arriba: material translúcido con línea fina; título en negrita */
+:root[data-ui="apple"] .topbar::before {
+  background: var(--bar-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid var(--line); }
+:root[data-ui="apple"] .brand { font-weight: 700; font-size: 22px; letter-spacing: .005em; }
+:root[data-ui="apple"] .brand b, :root[data-ui="apple"] .wm-name b { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
+:root[data-ui="apple"] .topbar .icon-btn { border: 0; background: var(--surface); color: var(--accent); width: 36px; height: 36px; flex-basis: 36px; }
+:root[data-ui="apple"] .icon-btn svg { stroke-width: 1.8; }
+:root[data-ui="apple"] .wm-name { font-weight: 700; }
+
+/* Portada y sala de espera: superficies lisas sin borde ni cristal */
+:root[data-ui="apple"] .card { border: 0; background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: var(--radius); }
+:root[data-ui="apple"] .home-hero h1 { font-weight: 700; font-size: 28px; letter-spacing: -.01em; }
+:root[data-ui="apple"] .recent:active { background: var(--surface-2); }
+:root[data-ui="apple"] .recent > span:first-child { border: 0; border-radius: 8px; width: 32px; height: 32px; background: var(--accent-fill); color: #fff; }
+:root[data-ui="apple"] .recent { grid-template-columns: 32px minmax(0, 1fr) 16px; }
+:root[data-ui="apple"] .recent b { font-size: 17px; }
+:root[data-ui="apple"] .preview { border: 0; }
+:root[data-ui="apple"] .primary-btn { background: var(--accent-fill); border-radius: 12px; font-weight: 600; }
+:root[data-ui="apple"] .field input { border: 0; background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .field input { background: #f2f2f7; }
+:root[data-ui="apple"] .field > span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 400; }
+
+/* Controles como los de iOS */
+:root[data-ui="apple"] .done-btn { background: var(--accent-fill); color: #fff; }
+:root[data-ui="apple"] .ghost-btn { border: 0; background: var(--surface-2); color: var(--accent); }
+:root[data-ui="apple"] .call-empty .ghost-btn { background: rgba(255, 255, 255, .14); color: #fff; }
+:root[data-ui="apple"] .seg { background: color-mix(in srgb, var(--muted) 24%, transparent); border: 0; border-radius: 9px; padding: 2px; }
+:root[data-ui="apple"] .seg button { border-radius: 7px; color: var(--text); }
+:root[data-ui="apple"] .seg button.on { background: var(--surface-2); color: var(--text); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+:root[data-ui="apple"][data-theme="light"] .seg button.on { background: #fff; }
+
+/* Hojas, menú y aviso: como los de iOS */
+:root[data-ui="apple"] .sheet, :root[data-ui="apple"] .menu, :root[data-ui="apple"] .toast { border: 0; background: var(--surface-solid); }
+:root[data-ui="apple"][data-theme="light"] .sheet { background: #f2f2f7; }
+:root[data-ui="apple"] .sheet { border-radius: 14px 14px 0 0; }
+:root[data-ui="apple"] .sheet-backdrop.center .sheet { border-radius: 14px; }
+:root[data-ui="apple"] .sheet-title { font-weight: 600; font-size: 17px; }
+:root[data-ui="apple"] .menu { border-radius: 13px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+:root[data-ui="apple"] .menu-item svg { color: var(--accent); }
+:root[data-ui="apple"] .opt-label { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); }
+:root[data-ui="apple"] .install-steps li, :root[data-ui="apple"] .step-icon { border: 0; background: var(--surface-2); }
+@media (min-width: 700px) { :root[data-ui="apple"] .sheet { border-radius: 14px; } }

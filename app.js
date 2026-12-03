@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.1.x; novedades: 0.x.0.
-const APP_VERSION = '0.2.1';
+const APP_VERSION = '0.3.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -37,25 +37,35 @@ const ICONS = {
 const icon = (name, size = 22) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-// Logo de MeetCTRL: anillo fino, anillo discontinuo, arco y una cámara de vídeo
+// Logo de MeetCTRL (by OmT Finance), como UnderCTRL 2.0: una cámara de vídeo blanca sobre un cuadrado
+// redondeado con degradado cian. En la entrada el cuadrado aparece, la cámara se dibuja, se enciende el
+// punto de grabación y un brillo lo recorre (clases lg-*, animadas solo dentro de .splash).
+// Cada logo lleva sus propios id (puede haber varios en la página).
 let logoCount = 0;
 function logoSVG(size) {
-  const id = `mtg-g${logoCount++}`;
+  const n = logoCount++;
   return `
     <svg class="logo-mark" viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#22d3ee"/><stop offset="1" stop-color="#a5f3fc"/>
+        <linearGradient id="mtg-bg${n}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#155e75"/><stop offset=".55" stop-color="#0891b2"/><stop offset="1" stop-color="#22d3ee"/>
         </linearGradient>
+        <linearGradient id="mtg-gl${n}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mtg-sh${n}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="mtg-cl${n}"><rect width="120" height="120" rx="26.9"/></clipPath>
       </defs>
-      <circle cx="60" cy="60" r="52" stroke="url(#${id})" stroke-width="1.2" opacity=".55"/>
-      <circle cx="60" cy="60" r="42" stroke="url(#${id})" stroke-width=".8" stroke-dasharray="2 5" opacity=".6"/>
-      <path class="logo-arc" pathLength="1" d="M60 8 A52 52 0 1 1 14.97 86" stroke="url(#${id})" stroke-width="3"/>
-      <circle class="logo-dot" cx="14.97" cy="86" r="3" fill="#a5f3fc" stroke="none"/>
-      <rect x="33" y="41" width="40" height="38" rx="7" stroke="url(#${id})" stroke-width="1.8"/>
-      <path d="M73 54.5l13-8.5a1.5 1.5 0 0 1 2.3 1.3v25.4a1.5 1.5 0 0 1-2.3 1.3l-13-8.5z" stroke="url(#${id})" stroke-width="1.8"/>
-      <circle cx="53" cy="60" r="8" stroke="url(#${id})" stroke-width="1.5"/>
-      <circle cx="53" cy="60" r="2.4" stroke="url(#${id})" stroke-width="1.2" opacity=".7"/>
+      <g class="lg-tile">
+        <rect width="120" height="120" rx="26.9" fill="url(#mtg-bg${n})"/>
+        <rect width="120" height="120" rx="26.9" fill="url(#mtg-gl${n})"/>
+      </g>
+      <g clip-path="url(#mtg-cl${n})"><rect class="lg-shine" x="-50" y="-10" width="34" height="140" fill="url(#mtg-sh${n})"/></g>
+      <path class="lg-doc" pathLength="1" d="M32 38h34a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H32a10 10 0 0 1-10-10V48a10 10 0 0 1 10-10z" stroke="#fff" stroke-width="6.5"/>
+      <path class="lg-fold" pathLength="1" d="M76 53l17-10.5a2 2 0 0 1 3 1.7v31.6a2 2 0 0 1-3 1.7L76 67" stroke="#fff" stroke-width="6.5"/>
+      <circle class="lg-dot" cx="49" cy="60" r="7.5" fill="#fff"/>
     </svg>`;
 }
 document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = logoSVG(Number(el.dataset.logo)); });
@@ -766,20 +776,22 @@ function openInfoSheet() {
 // ---------- Opciones de visualización (modo y fondo) ----------
 
 const WALLS = {
-  cian: { name: 'Cian', c: ['8 145 178', '103 232 249', '34 211 238', '21 94 117'] },
-  noche: { name: 'Noche', c: ['100 116 139', '148 163 184', '59 130 246', '30 64 175'] },
-  menta: { name: 'Menta', c: ['45 212 191', '134 239 172', '20 184 166', '6 95 70'] },
-  coral: { name: 'Coral', c: ['251 113 133', '253 186 116', '244 63 94', '136 19 55'] },
+  cian: { name: 'Cian', c: ['6 182 212', '14 165 233', '34 211 238', '20 184 166'] },
+  noche: { name: 'Noche', c: ['59 130 246', '100 116 139', '99 102 241', '14 165 233'] },
+  menta: { name: 'Menta', c: ['20 184 166', '34 197 94', '16 185 129', '132 204 22'] },
+  coral: { name: 'Coral', c: ['244 63 94', '249 115 22', '236 72 153', '245 158 11'] },
 };
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
-let display = { theme: 'auto', wall: 'cian', ...load(DISPLAY_KEY, {}) };
+let display = { theme: 'auto', wall: 'cian', ui: 'apple', ...load(DISPLAY_KEY, {}) };
 if (!WALLS[display.wall]) display.wall = 'cian';
 
 function applyDisplay() {
   const light = display.theme === 'light' || (display.theme === 'auto' && lightQuery.matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.wall = display.wall;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#f0fbfd' : '#060f12');
+  const apple = display.ui !== 'omt'; // estilo Apple por defecto, como UnderCTRL 2.0; OmT es el de siempre
+  document.documentElement.dataset.ui = apple ? 'apple' : 'omt';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', apple ? (light ? '#f2f2f7' : '#000000') : light ? '#f0fbfd' : '#060f12');
 }
 lightQuery.addEventListener('change', () => { if (display.theme === 'auto') applyDisplay(); });
 
@@ -804,15 +816,27 @@ function openDisplaySheet() {
             `<button type="button" data-theme-opt="${v}" class="${display.theme === v ? 'on' : ''}" aria-pressed="${display.theme === v}">${l}</button>`).join('')}
         </div>
         <p class="muted small">${display.theme === 'auto' ? 'Sigue el modo claro u oscuro del sistema.' : '&nbsp;'}</p>
-        <p class="opt-label">Fondo</p>
+        <p class="opt-label">Estilo</p>
+        <div class="seg" role="group" aria-label="Estilo">
+          ${[['apple', 'Apple'], ['omt', 'OmT']].map(([v, l]) =>
+            `<button type="button" data-ui-opt="${v}" class="${(display.ui === 'omt' ? 'omt' : 'apple') === v ? 'on' : ''}" aria-pressed="${(display.ui === 'omt' ? 'omt' : 'apple') === v}">${l}</button>`).join('')}
+        </div>
+        <p class="muted small">${display.ui === 'omt' ? 'El estilo de siempre, con fondos de color.' : 'Como las apps de Apple: fondo liso, listas agrupadas y colores del sistema.'}</p>
+        ${display.ui === 'omt' ? `<p class="opt-label">Fondo</p>
         <div class="walls">
           ${Object.entries(WALLS).map(([k, w]) =>
             `<button type="button" class="wall ${display.wall === k ? 'on' : ''}" data-wall-opt="${k}" style="background:${wallPreview(k)}" aria-pressed="${display.wall === k}">${w.name}</button>`).join('')}
-        </div>
+        </div>` : ''}
         <div class="sheet-actions"><button class="done-btn" type="button">Listo</button></div>
       </div>`;
     back.querySelectorAll('[data-theme-opt]').forEach((b) => b.addEventListener('click', () => {
       display.theme = b.dataset.themeOpt;
+      save(DISPLAY_KEY, display);
+      applyDisplay();
+      draw();
+    }));
+    back.querySelectorAll('[data-ui-opt]').forEach((b) => b.addEventListener('click', () => {
+      display.ui = b.dataset.uiOpt;
       save(DISPLAY_KEY, display);
       applyDisplay();
       draw();
@@ -841,10 +865,12 @@ function toast(text, { warn = false, stay = false } = {}) {
 }
 
 // ---------- Pantalla de inicio ----------
-// Sin botón Entrar: el logo aparece (el arco se dibuja), se ve un instante y se pasa sola a la app
-// con la transición de cristal, como en las demás apps.
-const SPLASH_HOLD_MS = 1700;
-const SPLASH_OUT_MS = 1200;
+// Sin botón Entrar: el icono aparece, la cámara se dibuja, se enciende el punto y lo recorre un brillo;
+// luego se pasa sola a la app con la transición de cristal, como en las demás apps. La espera acaba cuando
+// el brillo lo ha recorrido una vez: si se cambian los tiempos de .lg-shine en styles.css, cambiarlos aquí.
+const SHINE_DELAY_MS = 600, SHINE_CYCLE_MS = 2400;
+const SPLASH_HOLD_MS = SHINE_DELAY_MS + SHINE_CYCLE_MS * 0.41 + 100;
+const SPLASH_OUT_MS = 700;
 function enterApp() {
   const body = document.body;
   if (!$('splash') || body.classList.contains('entering')) return;
